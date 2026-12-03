@@ -567,7 +567,7 @@
     if (gameData) body.gameData = gameData;
 
     const response = await fetch(
-      SUPABASE_URL + "/functions/v1/game-save",
+      SUPABASE_URL + "/functions/v1/Game-save",
       {
         method: "POST",
         headers: {
@@ -581,7 +581,12 @@
     const result = await response.json().catch(() => ({}));
 
     if (!response.ok || !result.success) {
-      throw new Error(result.error || "Error al comunicarse con el servidor.");
+      console.error("Game-save respondió:", response.status, result);
+      throw new Error(
+        result.error ||
+        result.message ||
+        "Error al comunicarse con el servidor."
+      );
     }
 
     return result;
@@ -706,7 +711,12 @@
       const initResult = await initResponse.json().catch(() => ({}));
 
       if (!initResponse.ok || !initResult.success) {
-        throw new Error(initResult.error || "No se pudo verificar al jugador.");
+        console.error("telegram-init respondió:", initResponse.status, initResult);
+        throw new Error(
+          initResult.error ||
+          initResult.message ||
+          "No se pudo verificar al jugador."
+        );
       }
 
       currentPlayer = initResult.player;
@@ -746,7 +756,9 @@
       render();
 
       status.textContent = "⚠ No se pudo cargar la partida desde Supabase.";
-      setSaveStatus("No se ha modificado tu partida. Revisa la conexión y los registros de game-save.");
+      setSaveStatus(
+        "Error: " + (error.message || "No se pudo conectar con el servidor.")
+      );
     }
   }
 
